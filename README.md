@@ -16,7 +16,7 @@ Todo + TronClass 的 Tron：海大 TronClass 作業清單。
 
 ## 安裝（約 2 分鐘）
 
-1. 下載這個 repo（Code → Download ZIP）或 Releases 裡的 `tron-do.zip`，解壓縮。
+1. 下載這個 repo（綠色 Code 按鈕 → Download ZIP），解壓縮。
 2. 雙擊 **`install.bat`**。
 3. 視窗會提示你在 Chrome 做三步（路徑已複製好，貼上就行）：
    - 網址列輸入 `chrome://extensions`
