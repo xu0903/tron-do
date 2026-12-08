@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Tron-Do</title>
+<link rel="icon" href="icons/32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&family=Playfair+Display:wght@700&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header>
+  <div class="masthead">
+    <div class="series">
+      <span class="label">TronClass 作業清單</span>
+      <h1>Tron<span class="dash">-</span>Do</h1>
+    </div>
+    <div class="issue">
+      <b id="count">–</b>
+      <small id="summary"></small>
+    </div>
+  </div>
+  <nav>
+    <div id="courses" class="filters"></div>
+    <div class="tools">
+      <span id="synced" class="synced"></span>
+      <button id="refresh" title="立即更新">更新</button>
+      <button id="toggleSettings" title="設定">設定</button>
+      <button id="openWindow" title="在獨立視窗開啟" class="popup-only">開視窗</button>
+    </div>
+  </nav>
+</header>
+
+<section id="settings" hidden>
+  <fieldset>
+    <legend>通知</legend>
+    <label><input type="checkbox" data-h="72"> 截止前 3 天</label>
+    <label><input type="checkbox" data-h="24"> 截止前 1 天</label>
+    <label><input type="checkbox" data-h="6"> 截止前 6 小時</label>
+    <label><input type="checkbox" data-h="3"> 截止前 3 小時</label>
+    <label><input type="checkbox" data-h="1"> 截止前 1 小時</label>
+    <label><input type="checkbox" id="notifyNew"> 老師出新作業時</label>
+  </fieldset>
+  <fieldset>
+    <legend>清單</legend>
+    <label><input type="checkbox" id="showQuestionnaire"> 顯示問卷（例如期末的課程問卷）</label>
+    <label>每 <select id="pollMinutes">
+      <option value="15">15</option><option value="30">30</option><option value="60">60</option>
+    </select> 分鐘自動更新一次</label>
+  </fieldset>
+  <fieldset>
+    <legend>手機小工具（LifeMaster）</legend>
+    <label class="block">連結碼 <input type="text" id="lifeMasterCode" placeholder="TRONDO1.…" spellcheck="false" autocomplete="off"></label>
+    <p class="hint" id="lmStatus"></p>
+  </fieldset>
+  <p class="hint">只要 Chrome 有在背景執行，到時間就會在 Windows 右下角跳出通知。</p>
+</section>
+
+<div id="banner" hidden></div>
+<main id="list"></main>
+<div id="hiddenBox"></div>
+
+<script src="common.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

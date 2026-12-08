@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Tron-Do",
+  "version": "1.1.0",
+  "description": "Tron-Do：把海大 TronClass 所有課程的待辦作業整理成一張清單，截止前跳出桌面通知。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoacCDRkylBVyeGdOnmUPab9cFTJ1YRS+koOJHtquY9cggPCxnjOaaICdIKcdoE6SM2vXiGeULSqzx0y05sbSisx0Cn29+VCE4DFBdeeA8fQZJGVYhjjFRXhGppVgI0iajyeGdWbCHlLoXWCOsfNGuro4UtD6d/8Dlg1T/fG6/ItfRrMBDK58yhMgzUQ+ScdqgtuAJX7WUBmegn7SRXxiKYdDZvmoBdf7NkWLdf2gvq3MOY03a2tNVXTLDSy42WNfceEfF5ZtZquJFNH/V+OXAdJVceJtt3DNzuH23ECfzTp4gR3Cm7J8eHXdY7zMaXptuf/E2yYYKnMb+iKsHxI+nQIDAQAB",
+  "permissions": ["alarms", "notifications", "storage", "background"],
+  "host_permissions": ["https://tronclass.ntou.edu.tw/*", "https://tccas.ntou.edu.tw/*", "https://*.supabase.co/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Tron-Do", "default_popup": "dashboard.html?popup=1" },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

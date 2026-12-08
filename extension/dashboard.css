@@ -1,0 +1,197 @@
+/* 雜誌風（參考 EVENTOU）：紙感底色、墨色文字、細線分隔、橄欖灰輔色，橘色只用在小點綴 */
+:root {
+  --bg: #f2efe8;
+  --bg-deep: #e9e5dc;
+  --surface: #f8f6f1;
+  --text: #1c211f;
+  --muted: #6f7166;
+  --olive: #6b6e5c;
+  --line: rgba(28, 33, 31, 0.16);
+  --accent: #e5652a;
+  --warning: #c2410c;
+  --on-dark: #f8f6f1;
+  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --font-display: 'Playfair Display', 'Noto Serif TC', Georgia, serif;
+  --font-label: 'Inter', 'Noto Sans TC', 'Segoe UI', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.1, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 380px;
+  color: var(--text);
+  background: radial-gradient(120% 40% at 100% 0%, var(--bg-deep), transparent 60%), var(--bg);
+  background-attachment: fixed;
+  font: 14px/1.6 'Noto Sans TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', system-ui, sans-serif;
+}
+body.popup { width: 440px; max-height: 590px; }
+body:not(.popup) .popup-only { display: none; }
+
+a { color: var(--text); text-decoration: none; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button, select { font: inherit; color: inherit; }
+
+.label {
+  font-family: var(--font-label);
+  font-size: 10.5px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── 刊頭 ─────────────────────────────── */
+header { padding: 22px 22px 0; }
+.masthead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.series { display: grid; gap: 2px; }
+.series::after { content: ''; width: 120px; height: 1px; margin-top: 8px; background: var(--line); }
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.issue { display: grid; justify-items: end; text-align: right; }
+.issue b {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--olive);
+}
+.issue small { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+/* ── 細線導覽：課程篩選 + 工具 ─────────── */
+nav {
+
+  margin-top: 16px;
+  border-block: 1px solid var(--line);
+  background: var(--bg);
+}
+.filters { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 7px 0 4px; font-size: 13px; }
+.filters:empty { display: none; }
+.filters a { position: relative; padding: 2px 0; color: var(--muted); white-space: nowrap; }
+.filters a sup { font-family: var(--font-label); font-size: 9.5px; margin-left: 2px; }
+.filters a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.filters a:hover, .filters a.on { color: var(--text); }
+.filters a:hover::after, .filters a.on::after { transform: scaleX(1); transform-origin: left; }
+
+.tools { display: flex; align-items: center; gap: 6px; padding: 6px 0 7px; }
+.synced { margin-right: auto; color: var(--muted); font-size: 12px; }
+.tools button {
+  min-height: 28px; padding: 0 12px;
+  border: 1px solid var(--text); border-radius: 0; background: transparent;
+  font-size: 12.5px; letter-spacing: 0.06em; cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.tools button:hover:not(:disabled) { background: var(--text); color: var(--on-dark); }
+.tools button:disabled { opacity: 0.45; cursor: default; }
+
+/* ── 設定 ─────────────────────────────── */
+#settings { margin: 14px 22px 0; animation: enter 0.4s var(--ease-out); }
+fieldset { margin: 0 0 10px; padding: 8px 14px 10px; border: 1px solid var(--line); background: var(--surface); }
+legend { padding: 0 6px; color: var(--muted); font-size: 12.5px; }
+#settings label { display: block; padding: 2px 0; cursor: pointer; }
+input[type='checkbox'] { accent-color: var(--text); }
+select { border: 1px solid var(--line); border-radius: 0; background: var(--surface); padding: 1px 4px; }
+.hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+
+/* ── 提示列 ───────────────────────────── */
+#banner {
+  margin: 14px 22px 0; padding: 10px 14px;
+  border-left: 3px solid var(--accent); background: var(--surface);
+}
+#banner.err { border-left-color: var(--warning); color: var(--warning); }
+#banner button {
+  margin-left: 10px; min-height: 26px; padding: 0 12px;
+  border: 1px solid var(--text); border-radius: 0; background: var(--text); color: var(--on-dark); cursor: pointer;
+}
+
+/* ── 清單 ─────────────────────────────── */
+main { padding: 6px 22px 8px; }
+.group { margin-top: 14px; border-top: 1px solid var(--text); animation: enter 0.6s var(--ease-out) backwards; }
+.group:nth-child(2) { animation-delay: 0.06s; }
+.group:nth-child(3) { animation-delay: 0.12s; }
+.group:nth-child(n + 4) { animation-delay: 0.18s; }
+.group h2 { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 9px 0 2px; }
+.group h2 .gname { font-family: var(--font-serif); font-weight: 900; font-size: 17px; }
+.group h2 .label { order: -1; min-width: 104px; }
+.group h2 .n { margin-left: auto; font-family: var(--font-display); font-size: 17px; color: var(--olive); }
+.g0 h2 .gname, .g1 h2 .gname { color: var(--warning); }
+
+.item {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  gap: 0 10px;
+  align-items: start;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.item:last-child { border-bottom: 0; }
+.date { display: grid; line-height: 1.2; padding-top: 1px; }
+.date b { font-family: var(--font-display); font-size: 21px; font-weight: 700; }
+.date small { color: var(--muted); font-size: 11.5px; margin-top: 3px; font-family: var(--font-label); }
+.u1 .date b, .overdue .date b { color: var(--warning); }
+
+.body { min-width: 0; }
+.title {
+  display: inline; font-weight: 500; font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s var(--ease-out), color 0.2s;
+}
+.title:hover { background-size: 100% 1px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.meta .course { color: var(--muted); }
+.meta .course:hover { color: var(--accent); }
+.tag {
+  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.18em;
+  padding: 0 6px; border: 1px solid var(--line); color: var(--olive);
+}
+.tag.exam { border-color: var(--text); color: var(--text); }
+.left { font-weight: 500; color: var(--text); }
+.u2 .left { color: var(--accent); }
+.u1 .left, .overdue .left { color: var(--warning); font-weight: 700; }
+.u1 .left::before, .overdue .left::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; vertical-align: 1px;
+  background: var(--accent); border-radius: 50%;
+}
+
+.hide {
+  align-self: center; border: 0; background: none; padding: 2px 0; cursor: pointer;
+  color: var(--muted); font-size: 12px; opacity: 0; transition: opacity 0.2s, color 0.2s;
+}
+.item:hover .hide, .hide:focus-visible { opacity: 1; }
+.hide:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.item.is-hidden { opacity: 0.5; }
+.item.is-hidden .hide { opacity: 1; }
+
+.empty { text-align: center; color: var(--muted); padding: 48px 0 40px; border-top: 1px solid var(--text); margin-top: 14px; }
+.empty b { display: block; font-family: var(--font-display); font-size: 30px; color: var(--olive); margin-bottom: 4px; }
+
+#hiddenBox { padding: 4px 22px 22px; font-size: 12.5px; color: var(--muted); }
+#hiddenBox button {
+  border: 0; background: none; padding: 0; color: var(--text); cursor: pointer; font-size: 12.5px;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px;
+}
+
+h1 .dash { color: var(--accent); }
+
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* 三天內新出的作業 */
+.tag.new { border-color: var(--accent); background: var(--accent); color: #fff; letter-spacing: 0.1em; }
+#lifeMasterCode {
+  display: block; width: 100%; margin-top: 4px; padding: 4px 6px; box-sizing: border-box;
+  font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: inherit;
+}
+#lmStatus { margin: 6px 0 0; }
