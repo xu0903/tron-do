@@ -13,13 +13,25 @@ async function ensureAlarm() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => { ensureAlarm(); sync(); });
+chrome.runtime.onInstalled.addListener(async () => {
+  // 1.1 以前只支援海大：已經在用的人直接設成海大，不用重新偵測
+  const s = await getSettings();
+  const { lastSync } = await chrome.storage.local.get('lastSync');
+  if (!s.school && lastSync) await setSchool('ntou');
+  ensureAlarm();
+  sync();
+});
 chrome.runtime.onStartup.addListener(() => { ensureAlarm(); sync(); });
 chrome.alarms.onAlarm.addListener(a => { if (a.name === ALARM) sync(); });
 
 // 剛登入 TronClass（或開了 TronClass 頁面）時順便同步
 chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
-  if (info.status !== 'complete' || !tab.url || !tab.url.startsWith(TC_BASE)) return;
+  if (info.status !== 'complete' || !tab.url) return;
+  const school = schoolOfUrl(tab.url);
+  if (!school) return;
+  const s = await getSettings();
+  if (!s.school) { await setSchool(school); sync(); return; }
+  if (s.school !== school) return;
   const { status, lastSync } = await chrome.storage.local.get(['status', 'lastSync']);
   if (status !== 'ok' || !lastSync || Date.now() - lastSync > 5 * 60 * 1000) sync();
 });
@@ -27,6 +39,10 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg.cmd === 'sync') {
     sync().then(() => reply({ ok: true }));
+    return true;
+  }
+  if (msg.cmd === 'setSchool') {
+    setSchool(msg.school).then(sync).then(() => reply({ ok: true }));
     return true;
   }
   if (msg.cmd === 'settingsChanged') {
@@ -43,8 +59,32 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }
 });
 
+// ---------- 學校 ----------
+// 換學校：清掉上一間學校的清單與通知紀錄（避免把整份清單當成「新作業」通知）
+async function setSchool(school) {
+  const s = await getSettings();
+  const next = SCHOOLS[school] ? school : '';
+  if (s.school === next) return;
+  await chrome.storage.local.remove(SCHOOL_DATA_KEYS);
+  s.school = next;
+  await chrome.storage.local.set({ settings: s });
+  if (SCHOOLS[next]) TC_BASE = SCHOOLS[next].base;
+}
+
+// 還不知道是哪間學校：每間都問一次，哪間登入著就是哪間
+async function detectSchool() {
+  for (const key of Object.keys(SCHOOLS)) {
+    try {
+      const res = await fetchTodos(SCHOOLS[key].base);
+      if (res.todos) { await setSchool(key); return res; }
+    } catch (e) { /* 試下一間 */ }
+  }
+  return null;
+}
+
 // ---------- 抓資料 ----------
-async function fetchTodos() {
+async function fetchTodos(base = TC_BASE) {
+  const TC_BASE = base;
   const r = await fetch(`${TC_BASE}/api/todos`, {
     credentials: 'include',
     headers: { Accept: 'application/json' },
@@ -73,6 +113,15 @@ function sync() {
 }
 
 async function doSync() {
+  const s = await getSettings();
+  if (!s.school) {
+    const found = await detectSchool();
+    if (!found) {
+      await chrome.storage.local.set({ status: 'school', lastTry: Date.now() });
+      await updateBadge();
+      return;
+    }
+  }
   let res;
   try {
     res = await fetchTodos();
@@ -258,10 +307,10 @@ function openDashboard() {
 async function updateBadge() {
   const s = await getSettings();
   const { todos, status, hidden } = await chrome.storage.local.get(['todos', 'status', 'hidden']);
-  if (status === 'login') {
+  if (status === 'login' || status === 'school') {
     chrome.action.setBadgeText({ text: '!' });
     chrome.action.setBadgeBackgroundColor({ color: '#6b7280' });
-    chrome.action.setTitle({ title: 'Tron-Do：TronClass 登入過期，請重新登入' });
+    chrome.action.setTitle({ title: status === 'school' ? 'Tron-Do：請先登入你學校的 TronClass' : 'Tron-Do：TronClass 登入過期，請重新登入' });
     return;
   }
   const now = Date.now();

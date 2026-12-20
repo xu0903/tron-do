@@ -1,8 +1,8 @@
 # Tron-Do
 
-Todo + TronClass 的 Tron：海大 TronClass 作業清單。
+Todo + TronClass 的 Tron：TronClass 作業清單，支援**海大**和**靜宜**。
 
-把海大 TronClass 所有課程還沒做的作業、測驗、問卷整理成一張清單，依截止時間排好；快截止或老師出新作業時，Windows 右下角會跳出通知。
+把 TronClass 所有課程還沒做的作業、測驗、問卷整理成一張清單，依截止時間排好；快截止或老師出新作業時，Windows 右下角會跳出通知。
 
 ## 它做什麼
 
@@ -28,6 +28,8 @@ Todo + TronClass 的 Tron：海大 TronClass 作業清單。
 
 ## 使用
 
+- **學校會自動偵測**：先在 Chrome 登入你學校的 TronClass（海大 tronclass.ntou.edu.tw、靜宜 tronclass.pu.edu.tw），Tron-Do 會看你登入哪間就用哪間。要手動換可以到「設定 → 學校」。
+
 - 雙擊桌面「Tron-Do」會開一個小視窗顯示清單。也可以按 Chrome 右上角的擴充功能圖示（建議釘選）。
 - 每 30 分鐘自動更新一次，按 ⟳ 可以馬上更新。
 - 按 ⚙ 可以改提醒時間（3 天、1 天、6 小時、3 小時、1 小時前），以及要不要顯示問卷。
@@ -36,7 +38,7 @@ Todo + TronClass 的 Tron：海大 TronClass 作業清單。
 
 這個工具**不會存你的帳號密碼**，它借用你在 Chrome 登入 TronClass 的狀態來讀資料。
 
-- 登入過期時會跳一次通知，清單上方也會出現「前往登入」。登入後清單會自動更新。之前做的驗證碼自動填入擴充功能可以一起用。
+- 登入過期時會跳一次通知，清單上方也會出現「前往登入」。登入後清單會自動更新。（海大的話，之前做的驗證碼自動填入擴充功能可以一起用。）
 - 學校單一登入還有效時，工具會自己重新接上，不用你動手。
 
 ## 要注意的地方
@@ -57,3 +59,8 @@ Todo + TronClass 的 Tron：海大 TronClass 作業清單。
 | `install.bat` / `install.ps1` | 安裝：複製擴充功能、建立桌面捷徑 |
 | `uninstall.bat` / `uninstall.ps1` | 移除 |
 | `extension/` | Chrome 擴充功能本體（`background.js` 負責同步與通知，`dashboard.*` 是清單畫面） |
+
+## 版本
+
+- **v1.2.0**：支援靜宜大學 TronClass，自動偵測你登入的學校，設定裡可以手動切換。
+- **v1.1.0**：標出新作業、同步到 LifeMaster 手機小工具。
