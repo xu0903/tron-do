@@ -1,12 +1,25 @@
 // 共用設定與小工具（background.js 與 dashboard.js 都會載入）
-const TC_BASE = 'https://tronclass.ntou.edu.tw';
+
+// 支援的學校。要加學校：在這裡加一筆，manifest.json 的 host_permissions 也加上它的 TronClass 與登入網址。
+const SCHOOLS = {
+  ntou: { name: '海大', base: 'https://tronclass.ntou.edu.tw' },
+  pu: { name: '靜宜', base: 'https://tronclass.pu.edu.tw' }
+};
+
+// 目前學校的 TronClass 網址；getSettings() 會依設定更新它
+let TC_BASE = SCHOOLS.ntou.base;
+
+function schoolOfUrl(url) {
+  return Object.keys(SCHOOLS).find(k => String(url || '').startsWith(SCHOOLS[k].base + '/')) || null;
+}
 
 const DEFAULT_SETTINGS = {
   notifyHours: [24, 3],      // 截止前幾小時提醒
   notifyNew: true,           // 有新作業時通知
   showQuestionnaire: true,   // 清單顯示問卷
   pollMinutes: 30,           // 幾分鐘同步一次
-  lifeMasterCode: ''         // LifeMaster 給的連結碼：有填就把清單上傳給手機小工具
+  lifeMasterCode: '',        // LifeMaster 給的連結碼：有填就把清單上傳給手機小工具
+  school: ''                 // ntou / pu；空白 = 還沒偵測到，第一次同步時自動判斷
 };
 
 // 最近幾天內出的作業標「新」
@@ -67,7 +80,9 @@ function todoKey(t) {
 
 async function getSettings() {
   const { settings } = await chrome.storage.local.get('settings');
-  return Object.assign({}, DEFAULT_SETTINGS, settings || {});
+  const s = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+  if (SCHOOLS[s.school]) TC_BASE = SCHOOLS[s.school].base;
+  return s;
 }
 
 function fmtLeft(ms) {
@@ -85,3 +100,6 @@ function fmtDue(iso) {
   const p = n => String(n).padStart(2, '0');
   return `${d.getMonth() + 1}/${d.getDate()}（${w}）${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+
+// 換學校時要清掉的資料（上一間學校的清單、通知紀錄）
+const SCHOOL_DATA_KEYS = ['todos', 'status', 'error', 'lastSync', 'lastTry', 'loginNotified', 'known', 'notified', 'hidden', 'posted', 'firstSeen'];

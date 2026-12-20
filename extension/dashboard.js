@@ -89,7 +89,14 @@ async function render() {
   // 狀態列
   const banner = $('banner');
   banner.hidden = true; banner.className = ''; banner.textContent = '';
-  if (st.status === 'login') {
+  $('seriesLabel').textContent = `${SCHOOLS[s.school] ? SCHOOLS[s.school].name + ' ' : ''}TronClass 作業清單`;
+  if ($('school').value !== s.school) $('school').value = s.school;
+  if (st.status === 'school') {
+    banner.hidden = false;
+    banner.append('請先登入你學校的 TronClass，登入後清單會自動出現。',
+      ...Object.values(SCHOOLS).map(sc =>
+        el('button', { onclick: () => chrome.tabs.create({ url: `${sc.base}/user/index` }) }, `登入${sc.name}`)));
+  } else if (st.status === 'login') {
     banner.hidden = false;
     banner.append('TronClass 登入過期了，登入後清單會自動更新。',
       el('button', { onclick: () => chrome.tabs.create({ url: `${TC_BASE}/user/index` }) }, '前往登入'));
@@ -127,7 +134,7 @@ async function render() {
   const list = $('list');
   list.textContent = '';
   if (!st.lastSync && st.status !== 'ok') {
-    if (st.status !== 'login') list.append(el('div', { class: 'empty' }, el('b', {}, 'Loading'), '正在讀取 TronClass…'));
+    if (st.status !== 'login' && st.status !== 'school') list.append(el('div', { class: 'empty' }, el('b', {}, 'Loading'), '正在讀取 TronClass…'));
   } else if (!shown.length) {
     list.append(el('div', { class: 'empty' }, el('b', {}, 'All clear'), '目前沒有待辦作業'));
   } else {
@@ -188,6 +195,8 @@ async function loadSettingsUI() {
   $('showQuestionnaire').checked = s.showQuestionnaire;
   $('pollMinutes').value = String(s.pollMinutes);
   $('lifeMasterCode').value = s.lifeMasterCode || '';
+  $('school').value = s.school;
+  $('version').textContent = `Tron-Do v${chrome.runtime.getManifest().version}`;
 }
 
 function renderLinkStatus(st, now) {
@@ -201,10 +210,16 @@ function renderLinkStatus(st, now) {
   else box.textContent = '連結碼已填，下次更新時上傳。';
 }
 
-async function saveSettings() {
+async function saveSettings(e) {
+  if (e && e.target && e.target.id === 'school') {
+    // 換學校交給背景處理（會清掉上一間學校的清單再重新抓）
+    await chrome.runtime.sendMessage({ cmd: 'setSchool', school: e.target.value });
+    return;
+  }
   const notifyHours = [...document.querySelectorAll('#settings input[data-h]')]
     .filter(cb => cb.checked).map(cb => Number(cb.dataset.h));
   const settings = {
+    school: (await getSettings()).school,
     notifyHours,
     notifyNew: $('notifyNew').checked,
     showQuestionnaire: $('showQuestionnaire').checked,

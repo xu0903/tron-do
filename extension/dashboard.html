@@ -13,7 +13,7 @@
 <header>
   <div class="masthead">
     <div class="series">
-      <span class="label">TronClass 作業清單</span>
+      <span class="label" id="seriesLabel">TronClass 作業清單</span>
       <h1>Tron<span class="dash">-</span>Do</h1>
     </div>
     <div class="issue">
@@ -33,6 +33,14 @@
 </header>
 
 <section id="settings" hidden>
+  <fieldset>
+    <legend>學校</legend>
+    <label><select id="school">
+      <option value="">自動偵測（看你登入哪間）</option>
+      <option value="ntou">海大 tronclass.ntou.edu.tw</option>
+      <option value="pu">靜宜 tronclass.pu.edu.tw</option>
+    </select></label>
+  </fieldset>
   <fieldset>
     <legend>通知</legend>
     <label><input type="checkbox" data-h="72"> 截止前 3 天</label>
@@ -55,6 +63,7 @@
     <p class="hint" id="lmStatus"></p>
   </fieldset>
   <p class="hint">只要 Chrome 有在背景執行，到時間就會在 Windows 右下角跳出通知。</p>
+  <p class="hint" id="version"></p>
 </section>
 
 <div id="banner" hidden></div>
